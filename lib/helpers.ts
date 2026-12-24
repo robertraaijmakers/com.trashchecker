@@ -233,7 +233,7 @@ export function verifyByName(activityDates: ActivityDates[], className: string, 
     description.indexOf('grey') !== -1 ||
     description.indexOf('sortibak') !== -1 ||
     description.indexOf('huisvuil') !== -1 ||
-    description.indexOf('rst') !== -1 ||
+    (description.indexOf('rst') !== -1 && description.indexOf('kerst') === -1) || // 'rst' is also part of 'kerstboom'
     description.indexOf('restaffald') !== -1
   ) {
     addDate(activityDates, TrashType.REST, date, icon, localDescription, color);
@@ -390,6 +390,11 @@ export function processWasteData(afvalstromenResponse: any, kalenderResponse: an
 
     if (checkTitle.includes('SNOEI')) {
       collectionType = TrashType.SNOEI;
+      typeFound = true;
+    }
+
+    if (checkTitle.includes('KCA') || checkTitle.includes('CHEMISCH')) {
+      collectionType = TrashType.KCA;
       typeFound = true;
     }
 

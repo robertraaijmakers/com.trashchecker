@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import { ActivityDates } from '../types/localTypes';
 import assert from 'assert';
 import { ApiSettings, TrashType } from '../assets/publicTypes';
-import { verifyByName } from '../lib/helpers';
+import { processWasteData, verifyByName } from '../lib/helpers';
 /*
 describe('Blink Manager', function () {
   it('API - Blink Manager', async function () {
@@ -116,8 +116,8 @@ describe('TrashApiWaalre', function () {
 
     const result = await testAPI(apiSettings);
     const isValid = validateApiResults(apiSettings, result);
-    assert.equal(isValid, false);
-    assert.equal(result?.length, 0);
+    assert.equal(isValid, true);
+    assert.ok(result?.some((entry) => entry.type === TrashType.KCA));
   });
 });
 
@@ -484,7 +484,7 @@ describe('TrashApiRecbe', function () {
 
   it('API - RECYCLE BE 6', async function () {
     const apiSettings: ApiSettings = {
-      zipcode: '9820-44043',
+      zipcode: '9820-44088',
       housenumber: '24',
       country: 'BE',
       apiId: 'recbe',
@@ -684,22 +684,6 @@ describe('TrashApiAfw', function () {
     assert.equal(isValid, true);
   });
 
-  it('API - Afvalwijzer (4) - Manual Description', async function () {
-    const apiSettings: ApiSettings = {
-      zipcode: '1141SL',
-      housenumber: '15',
-      country: 'NL',
-      apiId: 'afw',
-      cleanApiId: '',
-      streetname: '',
-      cityname: '',
-    };
-
-    const result = await testAPI(apiSettings);
-    const isValid = validateApiResults(apiSettings, result);
-    assert.equal(isValid, true);
-  });
-
   it('API - Afvalwijzer (5) - Extra GFT', async function () {
     const apiSettings: ApiSettings = {
       zipcode: '9321GZ',
@@ -784,6 +768,22 @@ describe('TrashApiAfw', function () {
     const apiSettings: ApiSettings = {
       zipcode: '5103NN',
       housenumber: '42',
+      country: 'NL',
+      apiId: 'afw',
+      cleanApiId: '',
+      streetname: '',
+      cityname: '',
+    };
+
+    const result = await testAPI(apiSettings);
+    const isValid = validateApiResults(apiSettings, result);
+    assert.equal(isValid, true);
+  });
+
+  it('API - Mijn Afvalwijzer - Meppel', async function () {
+    const apiSettings: ApiSettings = {
+      zipcode: '7944HB',
+      housenumber: '10',
       country: 'NL',
       apiId: 'afw',
       cleanApiId: '',
@@ -1145,6 +1145,22 @@ describe('TrashApiHVC', function () {
     const isValid = validateApiResults(apiSettings, result);
     assert.equal(isValid, true);
   });
+
+  it('API - HVC - 3 - Monnickendam', async function () {
+    const apiSettings: ApiSettings = {
+      zipcode: '1141SL',
+      housenumber: '15',
+      country: 'NL',
+      apiId: 'hvc',
+      cleanApiId: '',
+      streetname: '',
+      cityname: '',
+    };
+
+    const result = await testAPI(apiSettings);
+    const isValid = validateApiResults(apiSettings, result);
+    assert.equal(isValid, true);
+  });
 });
 
 describe('TrashApiBurgerportaalAssen', function () {
@@ -1323,6 +1339,24 @@ describe('TrashApiReinis', function () {
   });
 });
 
+describe('ACV', function () {
+  it('API - ACV', async function () {
+    const apiSettings: ApiSettings = {
+      zipcode: '3905KA',
+      housenumber: '10',
+      country: 'NL',
+      apiId: 'acv',
+      cleanApiId: '',
+      streetname: '',
+      cityname: '',
+    };
+
+    const result = await testAPI(apiSettings);
+    const isValid = validateApiResults(apiSettings, result);
+    assert.equal(isValid, true);
+  });
+});
+
 describe('TrashAPI Nederland', function () {
   it('API - TrashAPI Nederland', async function () {
     const apiSettings: ApiSettings = {
@@ -1486,6 +1520,28 @@ describe('Danish trash type matching', function () {
     assert.deepEqual(matchTypes('Metal/Glas affald'), [TrashType.GLAS, TrashType.PMD].sort());
   });
 });*/
+
+describe('Waste type mapping - afvalstromen', function () {
+  it('maps chemical waste to KCA', function () {
+    const types = [
+      { id: 1, title: 'Klein Chemisch Afval (KCA)', page_title: 'Klein Chemisch Afval (KCA)' },
+      { id: 2, title: 'Restafval', page_title: 'Restafval' },
+    ];
+    const calendar = [
+      { afvalstroom_id: 1, ophaaldatum: '2027-03-18' },
+      { afvalstroom_id: 2, ophaaldatum: '2027-03-19' },
+    ];
+
+    const result = processWasteData(types, calendar);
+    assert.deepEqual(
+      result.map((entry) => [entry.type, entry.dates.length]),
+      [
+        [TrashType.KCA, 1],
+        [TrashType.REST, 1],
+      ],
+    );
+  });
+});
 
 function testAPI(apiSettings: ApiSettings) {
   const trashApis = new TrashApis(console.log);

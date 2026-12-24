@@ -19,6 +19,7 @@ import {
 import { ApiMeta, ApiSettings, TrashType } from '../assets/publicTypes';
 import crypto from 'crypto';
 import { DenmarkProviders } from './providers/denmark';
+import { ReinisProvider } from './providers/reinis';
 
 type HtmlParser2Module = typeof import('htmlparser2');
 
@@ -65,11 +66,11 @@ export class TrashApis {
 
     const API_REGISTRY = require('../assets/api-registry.json') as ApiMeta[];
 
-    // Providers that live in their own per-country module (lib/providers/*.ts) are looked up after the ones defined here.
-    const countryProviders = [new DenmarkProviders(this.log)];
+    // Providers that live in their own module (lib/providers/*.ts) are looked up after the ones defined here.
+    const externalProviders = [new DenmarkProviders(this.log), new ReinisProvider(this.log)];
 
     this.apiList = API_REGISTRY.map((meta: any) => {
-      const owner = [this, ...countryProviders].find((candidate) => typeof (candidate as any)[meta.handler] === 'function');
+      const owner = [this, ...externalProviders].find((candidate) => typeof (candidate as any)[meta.handler] === 'function');
       const fn = (owner as any)?.[meta.handler];
       if (typeof fn !== 'function') {
         throw new Error(`Missing handler method: ${String(meta.handler)}`);
@@ -132,7 +133,7 @@ export class TrashApis {
     return new Promise(async (resolve, reject) => {
       let resolved = false;
 
-      for (const apiDefinition of this.apiList) {
+      for (const apiDefinition of this.apiList.filter((definition) => definition.autoDetect !== false)) {
         apiDefinition
           .execute(apiSettings)
           .then((collectionDays) => {
@@ -279,20 +280,13 @@ export class TrashApis {
     return this.generalImplementationWasteApi(apiSettings, '8d97bb56-5afd-4cbc-a651-b4f7314264b4', 'twentemilieuapi.ximmio.com');
   }
 
-  private async reinis(apiSettings: ApiSettings) {
-    return this.newGeneralAfvalkalendersNederlandRest(apiSettings, 'reinis.nl');
-  }
-
   private async gemeenteHellendoorn(apiSettings: ApiSettings) {
     return this.generalImplementationWasteApi(apiSettings, '24434f5b-7244-412b-9306-3a2bd1e22bc1', 'wasteapi.ximmio.com');
   }
 
-  private async gemeenteMeppel(apiSettings: ApiSettings) {
-    return this.generalImplementationWasteApi(apiSettings, 'b7a594c7-2490-4413-88f9-94749a3ec62a', 'wasteapi.ximmio.com');
-  }
-
   private async acvAfvalkalender(apiSettings: ApiSettings) {
-    return this.generalImplementationWasteApi(apiSettings, 'f8e2844a-095e-48f9-9f98-71fceb51d2c3', 'wasteapi.ximmio.com');
+    // Ximmio refuses the ACV company code (code 164, seen in December 2026), probably because it now expects signed requests. Use TrashAPI instead.
+    return this.trashApiNederland(apiSettings);
   }
 
   private async almereAfvalkalender(apiSettings: ApiSettings) {
@@ -906,44 +900,6 @@ export class TrashApis {
   /**
    * Vendor specific API implementations
    */
-  private async recycleManager(apiSettings: ApiSettings) {
-    this.log('Recyclemanager met: ' + apiSettings.zipcode + ' ' + apiSettings.housenumber);
-
-    let fDates: ActivityDates[] = [];
-
-    await validateCountry(apiSettings, 'NL');
-    await validateZipcode(apiSettings);
-    await validateHousenumber(apiSettings);
-
-    // Retrieve recyclemanager data
-    var getRecycleData = await httpsPromise({
-      hostname: 'vpn-wec-api.recyclemanager.nl',
-      path: `/v2/calendars?postalcode=${apiSettings.zipcode}&number=${apiSettings.housenumber}`,
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      family: 4,
-      rejectUnauthorized: false,
-    });
-
-    var obj1 = <any>getRecycleData.body;
-    if (obj1.status != 'success') {
-      throw new Error(`Not a valid response from Recyclemanager.`);
-    }
-
-    for (var i = 0; i < 2; i++) {
-      if (typeof obj1.data[i].occurrences !== 'undefined') {
-        for (var j = 0; j < obj1.data[i].occurrences.length; j++) {
-          var trashDate = new Date(obj1.data[i].occurrences[j].from.date);
-          verifyByName(fDates, '', obj1.data[i].occurrences[j].title, trashDate);
-        }
-      }
-    }
-
-    return fDates;
-  }
-
   private async afvalkalenderIrado(apiSettings: ApiSettings) {
     this.log('Checking afvalkalender Irado');
 
@@ -1053,7 +1009,7 @@ export class TrashApis {
       queryAddition = '&house_number_extension=' + numberAdditionMatch[0];
     }
 
-    // Retrieve recyclemanager data
+    // Retrieve waste data
     const d = new Date();
     const currentYear = d.getFullYear();
     const currentMonth = d.getMonth(); // 0-11
@@ -1240,7 +1196,7 @@ export class TrashApis {
     await validateZipcode(apiSettings);
     await validateHousenumber(apiSettings);
 
-    // Retrieve recyclemanager data
+    // Retrieve waste data
     const getRecycleData = await httpsPromise({
       hostname: 'dataservice.deafvalapp.nl',
       path: `/dataservice/DataServiceServlet?type=ANDROID&service=OPHAALSCHEMA&land=NL&postcode=${apiSettings.zipcode}&straatId=0&huisnr=${apiSettings.housenumber}'&huisnrtoev=`,
@@ -1290,7 +1246,7 @@ export class TrashApis {
     await validateZipcode(apiSettings);
     await validateHousenumber(apiSettings);
 
-    // Retrieve recyclemanager data
+    // Retrieve waste data
     var getRecycleData = await httpsPromise({
       hostname: 'mijn.circulus.nl',
       path: '/login',

@@ -302,5 +302,9 @@
   "5.9.9": {
     "en": "Fix for Breda, Utrecht, more manual options & adding Denmark",
     "nl": "Breda en Utrecht opgepoetst, meer manual opties en Denemarken is er nu ook bij"
+  },
+  "5.9.10": {
+    "en": "Reinis and ACV work again. Chemical waste is now recognised for more providers, Christmas tree collections no longer show up as residual waste, and the discontinued Recyclemanager and Meppel providers were removed (Meppel is available through Mijn Afvalwijzer).",
+    "nl": "Reinis en ACV werken weer. Klein chemisch afval wordt nu bij meer aanbieders herkend, kerstbomen worden niet meer als restafval getoond en de gestopte aanbieders Recyclemanager en Meppel zijn verwijderd (Meppel werkt via Mijn Afvalwijzer)."
   }
 }

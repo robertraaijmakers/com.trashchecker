@@ -33,6 +33,7 @@ export type Country = 'NL' | 'BE' | 'NO' | 'DK';
 export type ApiField = 'postcode' | 'number' | 'streetname' | 'cityname' | 'externalId' | 'countyId' | 'apiKey';
 
 export interface ApiMeta {
+  autoDetect?: boolean; // false: only used when selected, skipped when searching the provider for an address
   name: string;
   id: string;
   country: Country;

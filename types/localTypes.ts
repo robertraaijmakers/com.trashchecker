@@ -72,6 +72,7 @@ export interface ApiDefinition {
   name: string;
   id: string;
   country: string;
+  autoDetect?: boolean;
   execute: (apiSettings: ApiSettings) => Promise<ActivityDates[]>;
 }
 

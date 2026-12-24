@@ -27,7 +27,7 @@ A lot of cities are supported with this trashcan reminder. If your city is not s
 - [Afvalkalender Purmerend](https://afvalkalender.purmerend.nl/)
 - [Afvalkalender RAD](https://www.radbv.nl/)
 - [Afvalkalender RD4](https://rd4.syzygy.eu)
-- [Afvalkalender Reinis](https://reinis.ximmio.com/modules/9dc25c8a-175a-4a41-b7a1-83f237a80b77/sitekalender/)
+- [Afvalkalender Reinis](https://reinis.nl/kalender)
 - [Afvalkalender RMN](https://inzamelschema.rmn.nl)
 - [Afvalkalender ROVA](https://www.rova.nl)
 - [Afvalkalender RWM](https://rwm.nl)
@@ -48,7 +48,6 @@ A lot of cities are supported with this trashcan reminder. If your city is not s
 - [Mijn Afvalwijzer](http://www.mijnafvalwijzer.nl)
 - [Mijn Afvalzaken](http://www.mijnafvalzaken.nl)
 - [Mijn Blink](https://mijnblink.nl/)
-- [Recyle Manager](http://www.recyclemanager.nl)
 - [Reinigingsdienst Waardlanden](https://www.waardlanden.nl/particulieren/afvalinzameling/afvalkalender)
 - [Twentemilieu](https://www.twentemilieu.nl)
 - And many more! Check the app for all available providers.

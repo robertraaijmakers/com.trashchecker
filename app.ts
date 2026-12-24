@@ -521,7 +521,13 @@ module.exports = class TrashCollectionReminder extends Homey.App {
 
   private shouldRediscoverApiForError(error: unknown): boolean {
     const msg = String((error as any)?.message || error || '').toLowerCase();
-    return msg.includes('no zipcode found') || msg.includes('invalid zipcode') || msg.includes('postal code not identified') || msg.includes('no trash data found');
+    return (
+      msg.includes('no zipcode found') ||
+      msg.includes('invalid zipcode') ||
+      msg.includes('postal code not identified') ||
+      msg.includes('no trash data found') ||
+      msg.includes("couldn't find specified api id") // Provider was removed from the app
+    );
   }
 
   private getApiSettingsList(): ApiSettings[] {
