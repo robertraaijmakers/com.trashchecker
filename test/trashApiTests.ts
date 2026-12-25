@@ -1447,8 +1447,8 @@ describe('TrashApiBurgerportaalUtrecht', function () {
     assert.equal(isValid, true);
   });
 });
-/*
-describe('TrashApiGemeenteBreda', function () {
+
+describe('TrashApiBurgerportaalBreda', function () {
   it('API - Gemeente Breda', async function () {
     const apiSettings: ApiSettings = {
       zipcode: '4834TJ',
@@ -1464,7 +1464,7 @@ describe('TrashApiGemeenteBreda', function () {
     const isValid = validateApiResults(apiSettings, result);
     assert.equal(isValid, true);
   });
-});*/
+});
 
 describe('TrashApiDenmark', function () {
   const cases: { name: string; apiId: string; zipcode: string; housenumber: string; streetname: string; externalId?: string }[] = [
