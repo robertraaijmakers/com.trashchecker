@@ -306,5 +306,9 @@
   "5.9.10": {
     "en": "Reinis and ACV work again. Chemical waste is now recognised for more providers, Christmas tree collections no longer show up as residual waste, and the discontinued Recyclemanager and Meppel providers were removed (Meppel is available through Mijn Afvalwijzer).",
     "nl": "Reinis en ACV werken weer. Klein chemisch afval wordt nu bij meer aanbieders herkend, kerstbomen worden niet meer als restafval getoond en de gestopte aanbieders Recyclemanager en Meppel zijn verwijderd (Meppel werkt via Mijn Afvalwijzer)."
+  },
+  "5.9.11": {
+    "en": "Breda now uses the data of the new Afvalservice app. You don't have to change your settings.",
+    "nl": "Breda gebruikt nu de gegevens van de nieuwe Afvalservice-app. Je hoeft je instellingen niet aan te passen."
   }
 }
