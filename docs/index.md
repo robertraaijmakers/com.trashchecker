@@ -42,6 +42,7 @@ A lot of cities are supported with this trashcan reminder. If your city is not s
 - [Den Bosch Afvalstoffendienstkalender](http://denbosch.afvalstoffendienstkalender.nl)
 - [GAD Gooi en Vechtstreek](https://inzamelkalender.gad.nl/)
 - [Gemeente Assen](https://21burgerportaal.mendixcloud.com/p/assen/landing/)
+- [Gemeente Breda](https://www.breda.nl/afvalservice-app)
 - [Gemeente Hellendoorn](https://www.hellendoorn.nl/wonen-leven/publicatie/afval)
 - [Huisvuilkalender Den Haag](https://huisvuilkalender.denhaag.nl/)
 - [Inzamelkalender HVC](https://www.hvcgroep.nl/afval/afvalkalender)
